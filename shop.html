@@ -230,9 +230,12 @@ function doneV(){
 }
 async function cancelOrder(t){
   if(t.dataset.s!=='1'){t.dataset.s='1';t.textContent='اضغط تاني لتأكيد الإلغاء';return}
+  let w=null;try{w=window.open('about:blank','_blank')}catch(e){}
   const r=await db.rpc('cancel_my_order',{p_order_no:okO.no,p_phone:okO.pnorm});
-  if(r.error){$('#cerr').textContent=/cannot_cancel/.test(r.error.message)?'الطلب اتجهّز بالفعل ومينفعش يتلغي من هنا. كلمنا على واتساب':'تعذر الإلغاء. جرّب تاني';t.dataset.s='';t.textContent='إلغاء الطلب';return}
+  if(r.error){if(w)try{w.close()}catch(e){}$('#cerr').textContent=/cannot_cancel/.test(r.error.message)?'الطلب اتجهّز بالفعل ومينفعش يتلغي من هنا. كلمنا على واتساب':'تعذر الإلغاء. جرّب تاني';t.dataset.s='';t.textContent='إلغاء الطلب';return}
   okO.cancelled=true;render();
+  const u=waUrl('❌ *إلغاء طلب* #'+okO.no+'\nالاسم: '+okO.name+'\nالموبايل: '+okO.phone);
+  if(w){try{w.location.href=u}catch(e){}}
 }
 
 /* ===== تتبع الطلب ===== */
