@@ -217,7 +217,8 @@ async function openO(id){
   <div><label>مصاريف أخرى</label><input id="o_oe" type="number" step="any" value="${o.other_expenses_egp||0}"></div>
   <div><label>تكلفة المرتجع</label><input id="o_rc" type="number" step="any" value="${o.return_cost_egp||0}"></div></div></div>
   <div class="box"><b>سجل الحالات</b><div id="ohist" class="mu">جاري التحميل...</div></div>
-  <div class="row"><button data-a="osave">💾 حفظ</button><a href="https://wa.me/${esc(o.phone_intl.replace('+',''))}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener"><button type="button" class="g">💬 مراسلة العميل</button></a><button class="g" data-a="close">إغلاق</button></div>`);
+  <div class="row"><button data-a="osave">💾 حفظ</button><a href="https://wa.me/${esc(o.phone_intl.replace('+',''))}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener"><button type="button" class="g">💬 مراسلة العميل</button></a><button class="g" data-a="close">إغلاق</button></div>
+  ${me&&me.role==='admin'?`<div class="box" style="margin-top:12px"><button class="r" data-a="odel">🗑 حذف الطلب نهائياً</button><div class="mu" style="margin-top:6px">الحذف نهائي ويأثر على تقارير الأرباح. للطلبات الحقيقية الأفضل تغيير الحالة لـ "ملغي". المخزون بيرجع تلقائياً.</div></div>`:''}`);
   const [h,p]=await Promise.all([db.from('order_status_history').select('*').eq('order_id',id).order('changed_at'),db.from('order_profit').select('net_profit_egp,is_actual,cost_complete').eq('id',id).single()]);
   if($('#ohist'))$('#ohist').innerHTML=(h.data||[]).map(x=>`<div>${new Date(x.changed_at).toLocaleString('ar-EG')} · ${x.from_status?ST[x.from_status]+' ← ':''}<b>${ST[x.to_status]}</b></div>`).join('')||'لا يوجد';
   if(p.data&&$('#oprofit'))$('#oprofit').innerHTML=`${p.data.is_actual?'الربح الفعلي':'الربح المتوقع'}: <b class="${p.data.net_profit_egp>=0?'ok':'no'}">${money(p.data.net_profit_egp)}</b>${p.data.cost_complete?'':' (تكلفة بعض المنتجات غير مسجلة)'}`;
@@ -393,6 +394,7 @@ function csvDown(rows,name){const t='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c==
 
 /* ===== الأحداث ===== */
 const A={
+  odel:async t=>{if(!curO)return;const k='o'+curO.id;if(dc!==k){dc=k;t.textContent='اضغط تاني لتأكيد الحذف النهائي';return}dc='';const r=await db.from('orders').delete().eq('id',curO.id).select('id');if(r.error)return toast(fmtErr(r.error));if(!r.data||!r.data.length)return toast('الطلب ما اتحذفش (مفيش صلاحية)');closeM();toast('تم حذف الطلب',1);ords()},
   supadd:()=>supForm(null),supopen:t=>supOpen(t.dataset.v),supedit:()=>supForm(curS),supsave:supSave,
   supst:t=>{supF.st=t.dataset.v;sups()},
   supdel:async()=>{if(!confirm('حذف المورد '+curS.name+'؟ سجلات الطلبات القديمة هتفضل محفوظة.'))return;const r=await db.from('suppliers').update({is_deleted:true}).eq('id',curS.id);if(r.error)return toast(fmtErr(r.error));closeM();toast('تم الحذف',1);sups()},
