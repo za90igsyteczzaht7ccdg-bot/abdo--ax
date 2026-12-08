@@ -62,7 +62,7 @@ td,th{border-bottom:1px solid var(--bd);padding:6px 4px;text-align:start}
 </div>
 
 <div id="app" hidden>
-  <header><b>ABDO AX · الإدارة</b><button class="g" data-a="out">خروج</button></header>
+  <header><b>ABDO AX · الإدارة · v3</b><button class="g" data-a="out">خروج</button></header>
   <nav id="nav"></nav>
   <main id="main"></main>
 </div>
@@ -242,12 +242,12 @@ async function sett(){
   main(`<h2>الإعدادات</h2>
   <div class="box"><h3>🏪 بيانات المتجر</h3><label>اسم المتجر</label><input id="s_store_name" value="${esc(st('store_name'))}"><label>رقم واتساب المتجر</label><input id="s_whatsapp" dir="ltr" value="${esc(st('whatsapp'))}">
   ${pages.map(p=>`<label>${p[1]}</label><textarea id="s_${p[0]}" rows="3">${esc(st(p[0]))}</textarea>`).join('')}<button data-a="ssets">حفظ بيانات المتجر</button></div>
-  <div class="box"><h3>🚚 الشحن داخل مصر</h3>${S.ship.map(r=>`<div class="box"><b>${r.region?esc(r.region):'كل المحافظات (الافتراضي)'}</b>
-  <div class="g2"><div><label>السعر (جنيه)</label><input id="sp_${r.id}" type="number" step="any" value="${r.price}"></div><div><label>شركة الشحن</label><input id="sc_${r.id}" value="${esc(r.carrier||'')}"></div>
-  <div><label>أقل مدة (أيام)</label><input id="sa_${r.id}" type="number" value="${r.eta_min_days??''}"></div><div><label>أكبر مدة (أيام)</label><input id="sb_${r.id}" type="number" value="${r.eta_max_days??''}"></div></div>
-  <label><input type="checkbox" id="sx_${r.id}" ${r.is_active?'checked':''}> مفعّل</label><div class="row"><button data-a="ssave" data-v="${r.id}">حفظ</button>${r.region?`<button class="r" data-a="sdel" data-v="${r.id}">${dc==='s'+r.id?'تأكيد الحذف؟':'حذف'}</button>`:''}</div></div>`).join('')||'<div class="no">مفيش سعر شحن! الطلبات هتترفض لحد ما تضيف سعر.</div>'}
-  <div class="box"><b>إضافة سعر لمحافظة معينة</b><label>المحافظة</label><select id="n_reg">${S.reg.map(x=>`<option>${esc(x)}</option>`).join('')}</select><label>السعر (جنيه)</label><input id="n_price" type="number" step="any"><button data-a="sadd">إضافة</button></div>
-  ${S.ship.some(r=>!r.region)?'':'<div class="box"><b>إضافة السعر الافتراضي لكل المحافظات</b><label>السعر (جنيه)</label><input id="d_price" type="number" step="any"><button data-a="sdef">إضافة</button></div>'}</div>
+  <div class="box"><h3>🚚 الشحن داخل مصر</h3>
+  ${(()=>{const d=S.ship.find(r=>!r.region);return d?`<div class="box"><b>السعر الافتراضي (للمحافظات اللي ملهاش سعر خاص)</b><div class="g2"><div><label>السعر (جنيه)</label><input id="sp_${d.id}" type="number" step="any" value="${d.price}"></div><div><label>شركة الشحن</label><input id="sc_${d.id}" value="${esc(d.carrier||'')}"></div><div><label>أقل مدة (أيام)</label><input id="sa_${d.id}" type="number" value="${d.eta_min_days??''}"></div><div><label>أكبر مدة (أيام)</label><input id="sb_${d.id}" type="number" value="${d.eta_max_days??''}"></div></div><label><input type="checkbox" id="sx_${d.id}" ${d.is_active?'checked':''}> مفعّل</label><button data-a="ssave" data-v="${d.id}">حفظ الافتراضي</button></div>`:`<div class="box"><b class="no">مفيش سعر افتراضي!</b><div class="mu">أي محافظة ملهاش سعر خاص مش هتقدر تطلب.</div><label>السعر الافتراضي (جنيه)</label><input id="d_price" type="number" step="any"><button data-a="sdef">إضافة</button></div>`})()}
+  <div class="box"><b>سعر التوصيل لكل محافظة (جنيه)</b><div class="mu">اكتب سعر كل محافظة. لو سبت الخانة فاضية، المحافظة بتاخد السعر الافتراضي.</div>
+  <div class="row" style="margin:8px 0"><input id="g_all" type="number" step="any" inputmode="decimal" placeholder="سعر موحد لكل المحافظات" style="flex:1;margin:0"><button class="g" data-a="gall">طبّق على الكل</button></div>
+  ${S.reg.map(g=>{const r=S.ship.find(x=>x.region===g);return `<div class="row" style="margin:4px 0"><span style="flex:1">${esc(g)}</span><input data-g="${esc(g)}" type="number" step="any" inputmode="decimal" value="${r?r.price:''}" placeholder="افتراضي" style="width:110px;margin:0"></div>`}).join('')}
+  <button data-a="gsave" style="margin-top:10px">💾 حفظ أسعار المحافظات</button></div></div>
   <div class="box"><h3>💳 وسائل الدفع</h3>${S.pay.map(p=>`<div class="box"><label><input type="checkbox" id="pe_${p.code}" ${p.enabled?'checked':''}> <b>${esc(p.name_ar)}</b></label><label>تعليمات للعميل (مثلاً رقم فودافون كاش)</label><textarea id="pi_${p.code}" rows="2">${esc(p.instructions||'')}</textarea><button data-a="spay" data-v="${p.code}">حفظ</button></div>`).join('')}</div>
   <div class="box"><h3>💱 أسعار العملات (كام جنيه = 1 وحدة)</h3><div class="mu">بتتحوّل بيها تكلفة الموردين. مثال: 1 دولار = كام جنيه.</div>${S.cur.filter(c=>c.code!=='EGP').map(c=>`<label>1 ${esc(c.name_ar)} (${c.code}) = كام جنيه</label><input id="cr_${c.code}" type="number" step="any" inputmode="decimal" value="${c.egp_per_unit??''}">`).join('')}<button data-a="scur">حفظ الأسعار</button></div>
   <div class="box"><h3>👤 حسابك</h3><div>${esc(me.email)} · ${me.role==='admin'?'مدير':'موظف'}</div></div>`);
@@ -395,6 +395,15 @@ function csvDown(rows,name){const t='\ufeff'+rows.map(r=>r.map(c=>'"'+String(c==
 /* ===== الأحداث ===== */
 const A={
   odel:async t=>{if(!curO)return;const k='o'+curO.id;if(dc!==k){dc=k;t.textContent='اضغط تاني لتأكيد الحذف النهائي';return}dc='';const r=await db.from('orders').delete().eq('id',curO.id).select('id');if(r.error)return toast(fmtErr(r.error));if(!r.data||!r.data.length)return toast('الطلب ما اتحذفش (مفيش صلاحية)');closeM();toast('تم حذف الطلب',1);ords()},
+  gall:()=>{const v=$('#g_all').value;document.querySelectorAll('[data-g]').forEach(i=>i.value=v)},
+  gsave:async()=>{
+    const ins=[],ups=[],del=[];
+    for(const i of document.querySelectorAll('[data-g]')){const g=i.dataset.g,v=i.value.trim(),ex=S.ship.find(r=>r.region===g);
+      if(v===''){if(ex)del.push(ex.id)}else{const p=Number(v);if(!(p>=0))return toast('سعر غير صحيح: '+g);if(ex){if(Number(ex.price)!==p)ups.push([ex.id,p])}else ins.push({country_code:'EG',region:g,method:'store',price:p})}}
+    if(ins.length){const r=await db.from('shipping_rules').insert(ins);if(r.error)return toast(fmtErr(r.error))}
+    for(const u of ups){const r=await db.from('shipping_rules').update({price:u[1]}).eq('id',u[0]);if(r.error)return toast(fmtErr(r.error))}
+    if(del.length){const r=await db.from('shipping_rules').delete().in('id',del);if(r.error)return toast(fmtErr(r.error))}
+    toast('تم حفظ أسعار المحافظات ✅',1);sett()},
   supadd:()=>supForm(null),supopen:t=>supOpen(t.dataset.v),supedit:()=>supForm(curS),supsave:supSave,
   supst:t=>{supF.st=t.dataset.v;sups()},
   supdel:async()=>{if(!confirm('حذف المورد '+curS.name+'؟ سجلات الطلبات القديمة هتفضل محفوظة.'))return;const r=await db.from('suppliers').update({is_deleted:true}).eq('id',curS.id);if(r.error)return toast(fmtErr(r.error));closeM();toast('تم الحذف',1);sups()},
@@ -436,3 +445,4 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
 
 (async()=>{const {data}=await db.auth.getSession();data.session?enter(data.session.user):showLogin()})();
 </script></body></html>
+
