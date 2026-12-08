@@ -57,6 +57,12 @@ label{font-size:14px;color:var(--mu)}
 .yb:disabled{opacity:.4;cursor:not-allowed}
 .mu{color:var(--mu);font-size:14px}.ok{color:var(--ok)}.no{color:var(--no)}
 .vc{background:#e60000;color:#fff;border-radius:8px;padding:10px;margin:6px 0;font-size:14px}
+.dd{position:relative;margin:4px 0 10px}
+.ddb{width:100%;display:flex;justify-content:space-between;align-items:center;background:#fff;color:#14110f;border:1px solid var(--bd);border-radius:2px;padding:11px 12px;font-weight:600;font-size:16px}
+.ddl{position:absolute;inset-inline:0;top:100%;background:#fff;border:1px solid var(--bd);z-index:15;max-height:300px;overflow:auto;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+.ddl[hidden]{display:none}
+.ddl button{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:start;background:#fff;color:#14110f;border:0;border-bottom:1px solid #eee;border-radius:0;padding:13px 12px;font-weight:600;font-size:16px}
+.ddl button:hover{background:#f4f1ea}
 .fl{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin-bottom:12px}.fl a{color:var(--tx);font-size:13px;cursor:pointer}
 footer{border-top:1px solid var(--bd);padding:26px 16px;text-align:center;color:var(--mu);font-size:13px}
 footer b{display:block;font-family:'Playfair Display',Georgia,serif;letter-spacing:4px;font-size:16px;color:var(--tx)}
@@ -65,7 +71,7 @@ footer b{display:block;font-family:'Playfair Display',Georgia,serif;letter-spaci
 </style></head><body>
 <header><b id="nm" data-a="home">ABDO AX</b><button data-a="cart">🛒 السلة (<span id="cc">0</span>)</button></header>
 <main id="app"></main>
-<footer><div class="fl" id="fl"></div><b id="ftn"></b>جميع الحقوق محفوظة</footer>
+<footer><div class="fl" id="fl"></div><b id="ftn"></b>جميع الحقوق محفوظة<div style="font-size:11px;margin-top:6px">v3</div></footer>
 <a class="wa" id="wab" target="_blank" rel="noopener" hidden>💬</a>
 <div id="modal"><div id="mb"></div></div>
 <div id="toast"></div>
@@ -172,10 +178,10 @@ function cartV(){
   <div class="box"><h3 style="margin-top:0">بيانات التوصيل</h3>
   <label>الاسم بالكامل</label><input id="fn" autocomplete="name">
   <label>رقم الموبايل</label><div style="display:flex;gap:8px;direction:ltr;align-items:center"><span style="background:var(--cd);border:1px solid var(--bd);padding:9px 12px;font-weight:700;margin:4px 0 10px">+20</span><input id="fp" type="tel" inputmode="numeric" placeholder="01012345678" style="flex:1" autocomplete="tel"></div>
-  <label>المحافظة</label><select id="fg"><option value="">اختر المحافظة</option>${REG.map(r=>`<option>${esc(r)}</option>`).join('')}</select>
+  <label>المحافظة</label><div class="dd"><button type="button" class="ddb" data-a="ddt" data-t="fgl"><span id="fgt">اختر المحافظة</span><span>▾</span></button><div class="ddl" id="fgl" hidden>${REG.map(r=>{const s=shipFor(r);return `<button type="button" data-a="ddp" data-k="fg" data-v="${esc(r)}"><span>${esc(r)}</span><span style="color:#8f6f3a;font-size:14px">${s?money(s.price):'غير متاح'}</span></button>`}).join('')}</div></div><input type="hidden" id="fg">
   <label>المركز / المدينة</label><input id="fc"><label>الشارع ورقم المبنى</label><textarea id="fa" rows="2"></textarea>
   <label>ملاحظات (اختياري)</label><input id="fo">
-  <label>طريقة الدفع</label><select id="fy">${PAY.map(p=>`<option value="${esc(p.code)}">${esc(p.name_ar)}</option>`).join('')}</select><div id="pinfo"></div>
+  <label>طريقة الدفع</label><div class="dd"><button type="button" class="ddb" data-a="ddt" data-t="fyl"><span id="fyt">${PAY[0]?esc(PAY[0].name_ar):'لا توجد وسيلة دفع متاحة'}</span><span>▾</span></button><div class="ddl" id="fyl" hidden>${PAY.map(p=>`<button type="button" data-a="ddp" data-k="fy" data-v="${esc(p.code)}" data-l="${esc(p.name_ar)}"><span>${esc(p.name_ar)}</span></button>`).join('')}</div></div><input type="hidden" id="fy" value="${PAY[0]?esc(PAY[0].code):''}"><div id="pinfo"></div>
   <button id="sbtn" class="yb" data-a="submit" disabled>تأكيد الطلب</button><div id="serr" class="no" style="margin-top:8px"></div></div>`;
 }
 function lines(){return cart.map(i=>{const p=prod(i.id);return p?{...i,p,unit:p.price_egp,tot:r2(p.price_egp*i.q)}:null}).filter(Boolean)}
@@ -254,6 +260,8 @@ async function trackGo(){
 
 /* ===== الأحداث ===== */
 const A={
+  ddt:t=>{const l=$('#'+t.dataset.t),was=l.hidden;document.querySelectorAll('.ddl').forEach(x=>x.hidden=true);l.hidden=!was},
+  ddp:t=>{const k=t.dataset.k;$('#'+k).value=t.dataset.v;$('#'+k+'t').textContent=t.dataset.l||t.dataset.v;$('#'+k+'l').hidden=true;if(k==='fg')updTot();else{showPay();chk()}},
   home:()=>go('home'),cart:()=>go('cart'),trackv:()=>go('track'),retry:()=>init(),
   shop:()=>{const g=$('#grid');if(g)g.scrollIntoView({behavior:'smooth'})},
   cat:t=>{cat=t.dataset.v;render()},mode:t=>{mode=mode===t.dataset.v?'':t.dataset.v;render()},sort:t=>{sortD=sortD===t.dataset.v?'':t.dataset.v;render()},
@@ -269,11 +277,10 @@ const A={
   submit,cancel:cancelOrder,trackgo:trackGo,
   pg:t=>{const k=t.dataset.v;$('#mb').innerHTML=`<h2 style="margin-top:0">${k==='contact'?'تواصل معنا':PGS[k]}</h2><div style="white-space:pre-wrap;line-height:1.9">${k==='contact'?'نرد عليك على واتساب في أقرب وقت.':esc(SET[k]||'')}</div>${k==='contact'?`<a class="btn" style="display:inline-block;text-decoration:none;margin-top:10px" href="${waUrl('')}" target="_blank" rel="noopener">💬 تواصل عبر واتساب</a>`:''}<button class="g" style="width:100%;margin-top:12px" data-a="close">إغلاق</button>`;$('#modal').classList.add('s')}
 };
-document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a]){if(t.tagName==='A')e.preventDefault();A[t.dataset.a](t)}});
+document.addEventListener('click',e=>{if(!e.target.closest('.dd'))document.querySelectorAll('.ddl').forEach(l=>l.hidden=true);const t=e.target.closest('[data-a]');if(t&&A[t.dataset.a]){if(t.tagName==='A')e.preventDefault();A[t.dataset.a](t)}});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='srch'){qs=t.value;$('#grid').innerHTML=gridH()}else if(/^f[npca]$/.test(t.id))chk()});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='fg')updTot();if(t.id==='fy')showPay()});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')A.close()});
 window.addEventListener('hashchange',()=>{const v=location.hash==='#cart'?'cart':location.hash==='#track'?'track':'home';if(v!==view&&view!=='done'){view=v;render()}});
 init();
 </script></body></html>
-
