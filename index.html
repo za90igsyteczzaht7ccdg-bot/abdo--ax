@@ -71,7 +71,7 @@ footer b{display:block;font-family:'Playfair Display',Georgia,serif;letter-spaci
 </style></head><body>
 <header><b id="nm" data-a="home">ABDO AX</b><button data-a="cart">🛒 السلة (<span id="cc">0</span>)</button></header>
 <main id="app"></main>
-<footer><div class="fl" id="fl"></div><b id="ftn"></b>جميع الحقوق محفوظة<div style="font-size:11px;margin-top:6px">v4</div></footer>
+<footer><div class="fl" id="fl"></div><b id="ftn"></b>جميع الحقوق محفوظة<div style="font-size:11px;margin-top:6px">v3</div></footer>
 <a class="wa" id="wab" target="_blank" rel="noopener" hidden>💬</a>
 <div id="modal"><div id="mb"></div></div>
 <div id="toast"></div>
@@ -115,8 +115,6 @@ async function init(){
   cart=cart.filter(i=>prod(i.id));save('cart',cart);
   if(location.hash==='#cart')view='cart';else if(location.hash==='#track')view='track';
   render();
-  const pid=new URLSearchParams(location.search).get('p');
-  if(pid){const pp=P.find(x=>x.id===pid||x.sku===pid);if(pp){openP(pp.id)}else toast('المنتج ده مش متاح حالياً')}
 }
 function render(){
   $('#cc').textContent=cart.reduce((a,i)=>a+i.q,0);
