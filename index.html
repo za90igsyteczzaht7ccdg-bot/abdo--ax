@@ -71,7 +71,7 @@ footer b{display:block;font-family:'Playfair Display',Georgia,serif;letter-spaci
 </style></head><body>
 <header><b id="nm" data-a="home">ABDO AX</b><button data-a="cart">🛒 السلة (<span id="cc">0</span>)</button></header>
 <main id="app"></main>
-<footer><div class="fl" id="fl"></div><b id="ftn"></b>جميع الحقوق محفوظة<div style="font-size:11px;margin-top:6px">v5</div></footer>
+<footer><div class="fl" id="fl"></div><b id="ftn"></b>جميع الحقوق محفوظة<div style="font-size:11px;margin-top:6px">v6</div></footer>
 <a class="wa" id="wab" target="_blank" rel="noopener" hidden>💬</a>
 <div id="modal"><div id="mb"></div></div>
 <div id="toast"></div>
@@ -157,6 +157,7 @@ function openP(id){
   <p class="mu" style="white-space:pre-wrap">${esc(p.description||'')}</p>${p.lead_time_days?`<div class="mu">مدة التجهيز: ${p.lead_time_days} يوم</div>`:''}
   ${(p.colors||[]).length?`<label>اللون</label><div class="chips o" style="flex-wrap:wrap">${p.colors.map(c=>`<button class="chip ${c===sel.color?'on':''}" data-a="pick" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
   ${p.available?`<div class="row"><div class="q"><button class="g" data-a="mq" data-v="-1">−</button><b id="mq">1</b><button class="g" data-a="mq" data-v="1">+</button></div></div><button class="g" style="width:100%;margin-top:10px" data-a="addc">أضف للسلة</button><button style="width:100%;margin-top:8px" data-a="buy">اطلب الآن</button>`:'<p class="no"><b>المنتج ده نفذ حالياً</b></p>'}
+  <button class="g" style="width:100%;margin-top:10px" data-a="plink">🔗 نسخ رابط المنتج</button>
   <button class="g" style="width:100%;margin-top:10px" data-a="close">إغلاق</button>`;
   $('#modal').classList.add('s');
 }
@@ -277,6 +278,10 @@ async function trackGo(){
 const A={
   ddt:t=>{const l=$('#'+t.dataset.t),was=l.hidden;document.querySelectorAll('.ddl').forEach(x=>x.hidden=true);l.hidden=!was},
   ddp:t=>{const k=t.dataset.k;$('#'+k).value=t.dataset.v;$('#'+k+'t').textContent=t.dataset.l||t.dataset.v;$('#'+k+'l').hidden=true;if(k==='fg')updTot();else{showPay();chk()}},
+  plink:async()=>{const u=location.origin+location.pathname+'?p='+sel.id;let ok=false;
+    try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(u);ok=true}}catch(e){}
+    if(!ok){const x=document.createElement('textarea');x.value=u;x.style.cssText='position:fixed;opacity:0';document.body.appendChild(x);x.select();try{ok=document.execCommand('copy')}catch(e){}x.remove()}
+    toast(ok?'تم نسخ رابط المنتج ✅':u)},
   home:()=>go('home'),cart:()=>go('cart'),trackv:()=>go('track'),retry:()=>init(),
   shop:()=>{const g=$('#grid');if(g)g.scrollIntoView({behavior:'smooth'})},
   cat:t=>{cat=t.dataset.v;render()},mode:t=>{mode=mode===t.dataset.v?'':t.dataset.v;render()},sort:t=>{sortD=sortD===t.dataset.v?'':t.dataset.v;render()},
