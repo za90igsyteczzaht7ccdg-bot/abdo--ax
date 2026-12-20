@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- ABDO AX | كود المتجر v7 | بيتحط في index.html وفي shop.html -->
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ABDO AX</title>
@@ -71,7 +72,7 @@ footer b{display:block;font-family:'Playfair Display',Georgia,serif;letter-spaci
 </style></head><body>
 <header><b id="nm" data-a="home">ABDO AX</b><button data-a="cart">🛒 السلة (<span id="cc">0</span>)</button></header>
 <main id="app"></main>
-<footer><div class="fl" id="fl"></div><b id="ftn"></b>جميع الحقوق محفوظة<div style="font-size:11px;margin-top:6px">v6</div></footer>
+<footer><div class="fl" id="fl"></div><b id="ftn"></b>جميع الحقوق محفوظة<div style="font-size:11px;margin-top:6px">v7</div></footer>
 <a class="wa" id="wab" target="_blank" rel="noopener" hidden>💬</a>
 <div id="modal"><div id="mb"></div></div>
 <div id="toast"></div>
@@ -303,4 +304,5 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id==='fg')updTot();
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')A.close()});
 window.addEventListener('hashchange',()=>{const v=location.hash==='#cart'?'cart':location.hash==='#track'?'track':'home';if(v!==view&&view!=='done'){view=v;render()}});
 init();
+if(/\/admin(\.html)?$/.test(location.pathname)){const b=document.createElement('div');b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#c0392b;color:#fff;padding:12px;text-align:center;font-weight:700';b.textContent='⚠️ كود المتجر ملصوق في ملف لوحة التحكم (admin.html) بالغلط. الصق هنا كود لوحة التحكم، وكود المتجر مكانه index.html و shop.html.';document.body.appendChild(b)}
 </script></body></html>
