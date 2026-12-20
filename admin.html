@@ -62,7 +62,7 @@ td,th{border-bottom:1px solid var(--bd);padding:6px 4px;text-align:start}
 </div>
 
 <div id="app" hidden>
-  <header><b>ABDO AX · الإدارة · v3</b><button class="g" data-a="out">خروج</button></header>
+  <header><b>ABDO AX · الإدارة · v8</b><button class="g" data-a="out">خروج</button></header>
   <nav id="nav"></nav>
   <main id="main"></main>
 </div>
@@ -71,6 +71,7 @@ td,th{border-bottom:1px solid var(--bd);padding:6px 4px;text-align:start}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
+(function(){const p=new URLSearchParams(location.search).get('p');if(p&&!/shop\.html$/.test(location.pathname)){location.replace(location.pathname.replace(/[^/]*$/,'')+'shop.html?p='+encodeURIComponent(p))}})();
 const URL_='https://vlcalcckxdsighsfolko.supabase.co';
 const KEY='sb_publishable_MdT2A4ketMlHOcp_M1Tv1Q_r037tz4G';
 const db=supabase.createClient(URL_,KEY);
@@ -84,6 +85,12 @@ const CURS=['EGP','USD','CNY','EUR','SAR','AED','KWD','QAR','BHD','OMR'];
 const TABS=[['dash','📊 الرئيسية'],['prods','📦 المنتجات'],['ords','🧾 الطلبات'],['sups','🏭 الموردين'],['prof','💰 الأرباح'],['sett','⚙️ الإعدادات']];
 let me=null,tab='dash',rates={EGP:1},products=[],orders=[],cur={},curO=null,filt='all',oq='',pq='',S={},dc='';
 
+const shopBase=()=>location.origin+location.pathname.replace(/[^/]*$/,'');
+const plinkUrl=id=>shopBase()+'shop.html?p='+id;
+function copyTxt(t){
+  if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).then(()=>true,()=>false);
+  const x=document.createElement('textarea');x.value=t;x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}x.remove();return Promise.resolve(ok);
+}
 function fmtErr(e){const m=(e&&e.message)||String(e);if(e&&e.code==='23505')return 'قيمة مكررة (مثلاً كود SKU مستخدم قبل كده)';if(e&&(e.code==='42501'||/row-level security|permission/i.test(m)))return 'غير مسموح لك بالعملية دي (صلاحية)';return m}
 function toast(t,ok){const e=$('#toast');e.textContent=t;e.className=ok?'ok show':'show';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',3600)}
 const main=h=>{$('#main').innerHTML=h};
@@ -130,13 +137,14 @@ async function prods(){
 }
 function drawP(){
   const q=pq.trim().toLowerCase(),a=products.filter(p=>!q||[p.name,p.category,p.sku].join(' ').toLowerCase().includes(q));
-  $('#plist').innerHTML=a.map(p=>`<div class="it" data-a="pedit" data-v="${p.id}"><div class="im">${p.images&&p.images[0]?`<img src="${esc(p.images[0])}" alt="">`:'📦'}</div><div style="flex:1"><b>${esc(p.name)}</b><div class="mu">${esc(p.category||'بدون قسم')}${p.sku?' · '+esc(p.sku):''}</div><div>${money(p.price_egp)}${p.old_price_egp>p.price_egp?` <s class="mu">${money(p.old_price_egp)}</s>`:''}</div></div><div>${!p.is_active?'<span class="tag">مخفي</span>':(!p.in_stock||(p.track_stock&&p.stock_qty<=0))?'<span class="tag no">نفذ</span>':p.track_stock?`<span class="tag">${p.stock_qty} قطعة</span>`:'<span class="tag ok">متوفر</span>'}</div></div>`).join('')||'<div class="mu">مفيش منتجات. اضغط "منتج جديد" وابدأ.</div>';
+  $('#plist').innerHTML=a.map(p=>`<div class="it" data-a="pedit" data-v="${p.id}"><div class="im">${p.images&&p.images[0]?`<img src="${esc(p.images[0])}" alt="">`:'📦'}</div><div style="flex:1"><b>${esc(p.name)}</b><div class="mu">${esc(p.category||'بدون قسم')}${p.sku?' · '+esc(p.sku):''}</div><div>${money(p.price_egp)}${p.old_price_egp>p.price_egp?` <s class="mu">${money(p.old_price_egp)}</s>`:''}</div><div style="margin-top:6px"><button class="g" style="padding:5px 14px;font-size:13px" data-a="plink" data-v="${p.id}">🔗 نسخ رابط المنتج</button></div></div><div>${!p.is_active?'<span class="tag">مخفي</span>':(!p.in_stock||(p.track_stock&&p.stock_qty<=0))?'<span class="tag no">نفذ</span>':p.track_stock?`<span class="tag">${p.stock_qty} قطعة</span>`:'<span class="tag ok">متوفر</span>'}</div></div>`).join('')||'<div class="mu">مفيش منتجات. اضغط "منتج جديد" وابدأ.</div>';
 }
 function blankP(){return {id:null,name:'',category:'',sku:'',description:'',price_egp:'',old_price_egp:'',cost:'',cost_currency:'EGP',colors:[],images:[],track_stock:false,stock_qty:0,in_stock:true,is_best_seller:false,is_active:true,lead_time_days:''}}
 function openP(id){
   cur=id?JSON.parse(JSON.stringify(products.find(x=>x.id===id))):blankP();cur.images=cur.images||[];
   const p=cur,cats=[...new Set(products.map(x=>x.category).filter(Boolean))];
   openM(`<h2>${p.id?'تعديل منتج':'منتج جديد'}</h2>
+  ${p.id?`<div class="box" style="border:2px solid var(--gd)"><label style="color:var(--gd);font-weight:700">🔗 رابط المنتج للتسويق (العميل يضغط عليه ويدخل صفحة المنتج في المتجر على طول)</label><input readonly dir="ltr" value="${esc(plinkUrl(p.id))}" onclick="this.select()"><button type="button" data-a="plink" data-v="${p.id}">📋 نسخ الرابط</button></div>`:'<div class="box mu">🔗 رابط المنتج للتسويق هيظهر هنا فوق بعد ما تحفظ المنتج.</div>'}
   <label>اسم المنتج *</label><input id="f_name" value="${esc(p.name)}">
   <label>القسم</label><input id="f_cat" list="cats" value="${esc(p.category||'')}"><datalist id="cats">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
   <label>كود المنتج (SKU)</label><input id="f_sku" dir="ltr" value="${esc(p.sku||'')}">
@@ -177,8 +185,10 @@ async function psave(){
   const name=val('f_name'),price=num('f_price');
   if(!name)return toast('اكتب اسم المنتج');if(price==null||price<0||isNaN(price))return toast('اكتب سعر البيع');
   const row={name,sku:val('f_sku')||null,category:val('f_cat')||null,description:val('f_desc'),price_egp:price,old_price_egp:num('f_old'),cost:num('f_cost'),cost_currency:cur.cost_currency||'EGP',colors:list(val('f_colors')),images:cur.images,track_stock:$('#f_track').checked,stock_qty:Math.max(0,parseInt(val('f_qty'))||0),in_stock:$('#f_in').checked,is_best_seller:$('#f_best').checked,is_active:$('#f_act').checked,lead_time_days:num('f_lead')};
-  const r=cur.id?await db.from('products').update(row).eq('id',cur.id):await db.from('products').insert(row);
-  if(r.error)return toast(fmtErr(r.error));closeM();toast('تم الحفظ ✅',1);prods();
+  const isNew=!cur.id,r=isNew?await db.from('products').insert(row).select('id').single():await db.from('products').update(row).eq('id',cur.id);
+  if(r.error)return toast(fmtErr(r.error));
+  if(isNew){await prods();openP(r.data.id);toast('تم الحفظ ✅ رابط المنتج ظاهر فوق، انسخه للتسويق',1);return}
+  closeM();toast('تم الحفظ ✅',1);prods();
 }
 
 /* ===== الطلبات ===== */
@@ -404,6 +414,7 @@ const A={
     for(const u of ups){const r=await db.from('shipping_rules').update({price:u[1]}).eq('id',u[0]);if(r.error)return toast(fmtErr(r.error))}
     if(del.length){const r=await db.from('shipping_rules').delete().in('id',del);if(r.error)return toast(fmtErr(r.error))}
     toast('تم حفظ أسعار المحافظات ✅',1);sett()},
+  plink:async t=>{const u=plinkUrl(t.dataset.v),ok=await copyTxt(u);toast(ok?'تم نسخ رابط المنتج ✅':'تعذر النسخ، انسخه يدوياً: '+u,ok)},
   supadd:()=>supForm(null),supopen:t=>supOpen(t.dataset.v),supedit:()=>supForm(curS),supsave:supSave,
   supst:t=>{supF.st=t.dataset.v;sups()},
   supdel:async()=>{if(!confirm('حذف المورد '+curS.name+'؟ سجلات الطلبات القديمة هتفضل محفوظة.'))return;const r=await db.from('suppliers').update({is_deleted:true}).eq('id',curS.id);if(r.error)return toast(fmtErr(r.error));closeM();toast('تم الحذف',1);sups()},
