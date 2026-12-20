@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- ABDO AX | كود لوحة التحكم v9 | بيتحط في admin.html بس -->
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
@@ -62,7 +63,7 @@ td,th{border-bottom:1px solid var(--bd);padding:6px 4px;text-align:start}
 </div>
 
 <div id="app" hidden>
-  <header><b>ABDO AX · الإدارة · v8</b><button class="g" data-a="out">خروج</button></header>
+  <header><b>ABDO AX · الإدارة · v9</b><button class="g" data-a="out">خروج</button></header>
   <nav id="nav"></nav>
   <main id="main"></main>
 </div>
@@ -72,6 +73,7 @@ td,th{border-bottom:1px solid var(--bd);padding:6px 4px;text-align:start}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (function(){const p=new URLSearchParams(location.search).get('p');if(p&&!/shop\.html$/.test(location.pathname)){location.replace(location.pathname.replace(/[^/]*$/,'')+'shop.html?p='+encodeURIComponent(p))}})();
+if(/(\/|index\.html|shop\.html)$/.test(location.pathname)&&!new URLSearchParams(location.search).get('p')){const b=document.createElement('div');b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;background:#c0392b;color:#fff;padding:12px;text-align:center;font-weight:700';b.textContent='⚠️ كود لوحة التحكم ملصوق في ملف غلط ('+(location.pathname.split('/').pop()||'index.html')+'). مكانه الصحيح admin.html بس. الصق هنا كود المتجر.';document.body.appendChild(b)}
 const URL_='https://vlcalcckxdsighsfolko.supabase.co';
 const KEY='sb_publishable_MdT2A4ketMlHOcp_M1Tv1Q_r037tz4G';
 const db=supabase.createClient(URL_,KEY);
@@ -456,4 +458,3 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
 
 (async()=>{const {data}=await db.auth.getSession();data.session?enter(data.session.user):showLogin()})();
 </script></body></html>
-
